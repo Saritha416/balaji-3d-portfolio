@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+html {
+  background-color: #02040a;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #02040a;
+  color: #ffffff;
+}
