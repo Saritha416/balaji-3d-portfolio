@@ -5,14 +5,36 @@ import { pointer } from '@/hooks/usePointer'
 
 interface SceneRigProps {
   animated: boolean
+  /** Content that slowly spins (circuit board, rings, sparkles). */
   children: ReactNode
+  /**
+   * Content that stays put while `children` spins (platform, portrait,
+   * orbiting chips). It still gets the same scale, offset and pointer tilt.
+   */
+  fixed?: ReactNode
+  /** Idle spin of `children`, in radians per second. */
+  spinSpeed?: number
+  /** Starting yaw of `children`, in radians. */
+  yaw?: number
+  /** Desktop horizontal shift, as a fraction of the viewport width. */
+  desktopOffset?: number
+  /** Extra scale below the desktop breakpoint, for taller compositions. */
+  compactScale?: number
 }
 
 /**
  * Handles responsive placement, intro scale, idle spin and pointer tilt.
- * Tweak the layout numbers below if you want the chip bigger, smaller or moved.
+ * Tweak the layout numbers below if you want the scene bigger, smaller or moved.
  */
-export function SceneRig({ animated, children }: SceneRigProps) {
+export function SceneRig({
+  animated,
+  children,
+  fixed,
+  spinSpeed = 0.08,
+  yaw = 0.6,
+  desktopOffset = 0.2,
+  compactScale = 1,
+}: SceneRigProps) {
   const outer = useRef<Group>(null)
   const spin = useRef<Group>(null)
   const intro = useRef(0)
@@ -21,8 +43,10 @@ export function SceneRig({ animated, children }: SceneRigProps) {
   const viewport = useThree((state) => state.viewport)
 
   const isDesktop = size.width >= 1024
-  const baseScale = isDesktop ? 1 : MathUtils.clamp(size.width / 470, 0.68, 1)
-  const offsetX = isDesktop ? viewport.width * 0.2 : 0
+  const baseScale = isDesktop
+    ? 1
+    : MathUtils.clamp(size.width / 470, 0.68, 1) * compactScale
+  const offsetX = isDesktop ? viewport.width * desktopOffset : 0
 
   useFrame((_state, delta) => {
     intro.current = MathUtils.damp(intro.current, 1, 2.2, delta)
@@ -38,14 +62,15 @@ export function SceneRig({ animated, children }: SceneRigProps) {
       outerGroup.rotation.z = MathUtils.damp(outerGroup.rotation.z, tiltZ, 3, delta)
     }
 
-    if (spinGroup && animated) spinGroup.rotation.y += delta * 0.08
+    if (spinGroup && animated) spinGroup.rotation.y += delta * spinSpeed
   })
 
   return (
     <group ref={outer} position={[offsetX, 0, 0]}>
-      <group ref={spin} rotation-y={0.6}>
+      <group ref={spin} rotation-y={yaw}>
         {children}
       </group>
+      {fixed ? <group>{fixed}</group> : null}
     </group>
   )
 }

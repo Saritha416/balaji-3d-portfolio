@@ -6,28 +6,42 @@ import {
   type Variants,
 } from 'framer-motion'
 import { ArrowRight, ChevronDown, Mail } from 'lucide-react'
-import { heroContent } from '@/data/portfolio'
+
+import { heroContent, siteConfig } from '@/data/portfolio'
 import { usePointerTracking } from '@/hooks/usePointer'
+
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { HudChip } from '@/components/ui/HudChip'
 import { SignalWave } from '@/components/ui/SignalWave'
 
-// Code-split so Three.js loads after the page shell renders.
 const HeroScene = lazy(() => import('@/components/canvas/HeroScene'))
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.2 } },
+  show: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.2,
+    },
+  },
 }
 
 const item: Variants = {
   hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: 'easeOut' } },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: 'easeOut',
+    },
+  },
 }
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
+
   const inView = useInView(sectionRef, { amount: 'some' })
   const reduced = useReducedMotion() ?? false
 
@@ -49,31 +63,47 @@ export function Hero() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative isolate flex flex-col overflow-hidden lg:min-h-svh lg:justify-center"
+      className="relative isolate min-h-svh overflow-hidden bg-void"
     >
-      {/* Text legibility gradient (desktop, where text overlays the 3D scene) */}
-      <div className="pointer-events-none absolute inset-0 z-1 hidden bg-linear-to-r from-void/75 via-void/25 to-transparent lg:block" />
+      {/* Background atmosphere */}
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_75%_45%,rgba(34,211,238,0.09),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(139,92,246,0.10),transparent_40%)]" />
 
-      {/* Text content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pt-28 sm:px-8 lg:py-24">
+      {/* 3D scene */}
+      <div
+        role="img"
+        aria-label={`Portrait of ${siteConfig.fullName} on a glowing circuit-board platform`}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[480px] sm:h-[560px] lg:inset-y-0 lg:left-[35%] lg:right-0 lg:h-full"
+      >
+        <Suspense fallback={null}>
+          <HeroScene active={inView} animated={!reduced} />
+        </Suspense>
+      </div>
+
+      {/* Text legibility gradient */}
+      <div className="pointer-events-none absolute inset-0 z-[15] hidden bg-gradient-to-r from-void via-void/90 to-transparent lg:block" />
+
+      {/* Main content */}
+      <div className="relative z-30 mx-auto flex min-h-svh w-full max-w-7xl items-center px-5 pb-20 pt-28 sm:px-8 lg:py-24">
         <motion.div
           variants={container}
           initial={reduced ? 'show' : 'hidden'}
           animate="show"
-          className="max-w-xl lg:max-w-2xl"
+          className="relative z-30 w-full max-w-xl lg:max-w-[560px]"
         >
           <motion.div variants={item}>
             <Badge>{badge}</Badge>
           </motion.div>
 
+          {/* Name */}
           <motion.h1
             variants={item}
-            className="mt-6 text-[clamp(2.5rem,7vw,5.5rem)] font-bold leading-[0.95] tracking-tight"
+            className="mt-6 text-[clamp(2.5rem,6vw,5.5rem)] font-bold leading-[0.95] tracking-tight"
           >
             <span className="block text-ink">{firstName}</span>
             <span className="gradient-text block">{lastName}</span>
           </motion.h1>
 
+          {/* Role */}
           <motion.p
             variants={item}
             className="mt-5 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-mute sm:text-xs"
@@ -82,6 +112,7 @@ export function Hero() {
             {role}
           </motion.p>
 
+          {/* Tagline */}
           <motion.p
             variants={item}
             className="mt-6 font-mono text-sm tracking-wide text-signal-cyan sm:text-base"
@@ -90,20 +121,26 @@ export function Hero() {
             <span className="ml-1 inline-block h-4 w-0.5 animate-blink bg-signal-cyan align-middle" />
           </motion.p>
 
+          {/* Introduction */}
           <motion.p
             variants={item}
-            className="mt-5 max-w-xl text-base leading-relaxed text-mute sm:text-lg"
+            className="mt-5 max-w-lg text-base leading-relaxed text-mute sm:text-lg"
           >
             {intro}
           </motion.p>
 
-          <motion.div variants={item} className="mt-9 flex flex-wrap gap-4">
+          {/* Action buttons */}
+          <motion.div
+            variants={item}
+            className="mt-9 flex flex-wrap gap-4"
+          >
             <Button
               href={primaryCta.href}
               icon={<ArrowRight size={18} aria-hidden="true" />}
             >
               {primaryCta.label}
             </Button>
+
             <Button
               href={secondaryCta.href}
               variant="ghost"
@@ -113,56 +150,41 @@ export function Hero() {
             </Button>
           </motion.div>
 
+          {/* Technical keywords */}
           <motion.ul
             variants={item}
             className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.22em] text-mute/80"
           >
             {keywords.map((keyword, i) => (
               <li key={keyword} className="flex items-center gap-4">
-                {i > 0 ? (
+                {i > 0 && (
                   <span className="h-1 w-1 rounded-full bg-signal-violet" />
-                ) : null}
+                )}
                 {keyword}
               </li>
             ))}
           </motion.ul>
         </motion.div>
       </div>
-      {/* Balaji's Profile Photo */}
-<motion.div
-  initial={{ opacity: 0, scale: 0.9 }}
-  animate={{ opacity: 1, scale: 1 }}
-  transition={{ duration: 1, delay: 0.5 }}
-  className="relative z-10 mx-auto mt-10 h-80 w-64 overflow-hidden rounded-3xl border border-signal-cyan/40 shadow-[0_0_40px_rgba(34,211,238,0.2)] lg:absolute lg:right-[8%] lg:top-1/2 lg:mt-0 lg:-translate-y-1/2"
->
-  <img
-    src="/images/balaji.png"
-    alt="Balaji - Electronics and Communication Engineering Student"
-    className="h-full w-full object-cover object-top"
-  />
-</motion.div>
-      {/* 3D scene: a block under the text on mobile/tablet, full-bleed on desktop */}
-      <div
-        aria-hidden="true"
-        className="relative z-0 -mt-4 h-105 w-full sm:h-130 lg:absolute lg:inset-0 lg:mt-0 lg:h-auto"
-      >
-        <Suspense fallback={null}>
-          <HeroScene active={inView} animated={!reduced} />
-        </Suspense>
-      </div>
 
-      {/* Decorative extras */}
-      <SignalWave className="absolute inset-x-0 bottom-0 z-2 h-24 sm:h-32" />
+      {/* Decorative HUD */}
+      <HudChip className="absolute right-10 top-28 z-40 hidden xl:flex" />
 
-      <HudChip className="absolute right-10 bottom-28 z-10 hidden xl:flex" />
+      {/* Bottom signal animation */}
+      <SignalWave className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 sm:h-32" />
 
+      {/* Scroll indicator */}
       <a
         href="#about"
         aria-label="Scroll to About section"
-        className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 font-mono text-[10px] uppercase tracking-[0.3em] text-mute transition-colors hover:text-signal-cyan lg:flex"
+        className="absolute bottom-6 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-1 font-mono text-[10px] uppercase tracking-[0.3em] text-mute transition-colors hover:text-signal-cyan lg:flex"
       >
         Scroll
-        <ChevronDown size={16} className="animate-bounce" aria-hidden="true" />
+        <ChevronDown
+          size={16}
+          className="animate-bounce"
+          aria-hidden="true"
+        />
       </a>
     </section>
   )

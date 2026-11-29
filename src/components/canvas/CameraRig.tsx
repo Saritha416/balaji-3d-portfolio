@@ -4,12 +4,18 @@ import { pointer } from '@/hooks/usePointer'
 import type { Vec3 } from '@/types'
 
 interface CameraRigProps {
+  /** Resting camera position. */
   base: Vec3
+  /** false disables the pointer-driven drift (prefers-reduced-motion). */
   animated: boolean
+  /** Point the camera looks at. Defaults to the scene origin. */
+  target?: Vec3
 }
 
-/** Gentle camera drift that follows the pointer. */
-export function CameraRig({ base, animated }: CameraRigProps) {
+const ORIGIN: Vec3 = [0, 0, 0]
+
+/** Gentle camera drift that follows the pointer, always aimed at `target`. */
+export function CameraRig({ base, animated, target = ORIGIN }: CameraRigProps) {
   useFrame((state, delta) => {
     const { camera } = state
     const px = animated ? pointer.x : 0
@@ -27,7 +33,7 @@ export function CameraRig({ base, animated }: CameraRigProps) {
       2.5,
       delta,
     )
-    camera.lookAt(0, 0, 0)
+    camera.lookAt(target[0], target[1], target[2])
   })
 
   return null
